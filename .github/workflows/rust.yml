@@ -1,0 +1,40 @@
+name: Rust
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test_on_macos:
+    name: build on macOS
+    runs-on: macos-15
+    steps:
+    - name: Install toolchain
+      run: rustup toolchain install nightly
+    - name: Install miri
+      run: rustup +nightly component add miri
+    - name: Pull code
+      uses: actions/checkout@v4.2.2
+    - name: Check format
+      run: cargo fmt --check
+    - name: Run tests
+      run: cargo +nightly miri test -- --show-output
+  test_on_linux:
+    name: build on Linux
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install toolchain
+      run: rustup toolchain install nightly
+    - name: Install miri
+      run: rustup +nightly component add miri
+    - name: Pull code
+      uses: actions/checkout@v4.2.2
+    - name: Check format
+      run: cargo fmt --check
+    - name: Run tests
+      run: cargo +nightly miri test -- --show-output
